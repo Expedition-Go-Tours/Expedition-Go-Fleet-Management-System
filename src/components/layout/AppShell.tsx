@@ -30,16 +30,19 @@ export async function AppShell({
     group.items.map((item) => item.href),
   );
 
-  // Unread count + the most recent notifications for the bell, merged across
-  // every role the user holds (mirrors the notifications API route).
-  const merged = new Map<string, Awaited<ReturnType<typeof listNotifications>>[number]>();
-  if (permissions.includes(PERMISSIONS.NOTIFICATION_READ)) {
-    for (const role of user.roles) {
-      for (const notification of await listNotifications({ recipientRole: role, limit: 300 })) {
-        merged.set(notification.id, notification);
-      }
-    }
-  }
+  // Unread count + the most recent notifications for the bell, in one query
+  // across all roles (mirrors the notifications API route). Onboarding loads
+  // in parallel — neither result depends on the other.
+  const [roleNotifications, onboarding] = await Promise.all([
+    permissions.includes(PERMISSIONS.NOTIFICATION_READ)
+      ? listNotifications({
+          recipientRoles: user.roles,
+          limit: 300 * Math.max(user.roles.length, 1),
+        })
+      : Promise.resolve([]),
+    getOnboarding(user.id),
+  ]);
+  const merged = new Map(roleNotifications.map((n) => [n.id, n]));
   const sorted = [...merged.values()].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   const unreadCount = sorted.filter((n) => !n.readAt).length;
 
@@ -53,10 +56,8 @@ export async function AppShell({
     createdAt: formatRelative(notification.createdAt),
   }));
 
-  // Guided onboarding is stored per employee, so it follows them between
-  // devices and is scoped to this user id on the server.
-  const onboarding = await getOnboarding(user.id);
-
+  // Guided onboarding is scoped to this user id on the server, so it follows
+  // the employee between devices. Loaded alongside notifications above.
   const shellUser: ShellUser = {
     id: user.id,
     name: user.name,

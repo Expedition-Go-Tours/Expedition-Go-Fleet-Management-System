@@ -1,5 +1,7 @@
+import { after } from "next/server";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 import { ApiError } from "@/lib/api/errors";
 import { isTrustedOrigin, verifyCsrfAny } from "@/lib/auth/csrf";
@@ -22,16 +24,40 @@ import { getUserById } from "@/lib/repos/users";
  *
  *   requireAuthContext() → requirePermission("permission:key") → authorizeResource(...)
  *
- * Every protected request validates the session and reloads the user with no
- * caching, so suspension/disablement/revocation take effect on the next request.
+ * Every protected request validates the session and reloads the user, so
+ * suspension/disablement/revocation take effect on the next request. Within a
+ * single request the result is memoised with React `cache()` — the app layout
+ * and the page both ask, but Firestore is hit only once. "Last seen" is
+ * throttled and written after the response so it never delays navigation.
  */
+
+/** Last-seen is telemetry, not authorization: refresh at most once per 5 min. */
+const LAST_SEEN_REFRESH_MS = 5 * 60 * 1000;
 
 export function secureCookies(): boolean {
   return process.env.NODE_ENV === "production" || serverEnv.appUrl.startsWith("https://");
 }
 
+function scheduleSessionTouch(tokenHash: string, lastSeenAt: Date, now: Date): void {
+  if (now.getTime() - lastSeenAt.getTime() < LAST_SEEN_REFRESH_MS) return;
+
+  const touch = () => {
+    void touchSession(tokenHash, now).catch(() => {
+      // Revocation is checked on every request; a failed telemetry write must
+      // never break a page render or API call.
+    });
+  };
+
+  try {
+    after(touch);
+  } catch {
+    // `after()` requires a request scope (tests/scripts have none). Stay detached.
+    touch();
+  }
+}
+
 /** Load and validate the current session + active user, or null. */
-export async function getAuthContext(): Promise<AuthContext | null> {
+export const getAuthContext = cache(async function getAuthContext(): Promise<AuthContext | null> {
   const store = await cookies();
   const rawToken = store.get(sessionCookieName(secureCookies()))?.value;
   if (!rawToken) return null;
@@ -52,17 +78,14 @@ export async function getAuthContext(): Promise<AuthContext | null> {
     return null;
   }
 
-  // Record activity for the session registry (admin-visible "last seen").
-  // Sessions themselves never expire — revocation, above, is the only exit.
-  // Fail closed: if the store cannot be updated, reject rather than proceed.
-  await touchSession(tokenHash, now);
+  scheduleSessionTouch(tokenHash, session.lastSeenAt, now);
 
   return {
     user,
     session: { ...session, lastSeenAt: now },
     isPrivileged: isPrivileged(user.roles),
   };
-}
+});
 
 /** Like getAuthContext but throws 401 when there is no valid session. */
 export async function requireAuthContext(): Promise<AuthContext> {

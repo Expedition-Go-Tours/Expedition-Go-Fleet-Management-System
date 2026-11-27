@@ -78,6 +78,12 @@ export async function listDocuments(vehicleId: string): Promise<VehicleDocument[
   return snap.docs.map((d) => toDocument(d.id, d.data()));
 }
 
+/** All documents across the fleet; callers group by vehicleId in memory. */
+export async function listAllDocuments(limit = 2000): Promise<VehicleDocument[]> {
+  const snap = await documentsRef().limit(limit).get();
+  return snap.docs.map((d) => toDocument(d.id, d.data()));
+}
+
 /** Documents expiring within the threshold across the fleet (reminder feed). */
 export async function listDocumentsExpiringSoon(
   now: Date,

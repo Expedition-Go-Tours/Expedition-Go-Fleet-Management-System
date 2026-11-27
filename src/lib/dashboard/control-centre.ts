@@ -16,7 +16,8 @@
  *    real costs); money stays integer pesewas.
  *
  * Query strategy matches every other list page (per-collection equality filters
- * + in-memory aggregation — no composite indexes).
+ * + in-memory aggregation — no composite indexes). Fleet-wide collections are
+ * fetched once and grouped by vehicleId in memory, never one query per vehicle.
  */
 
 import type { PermissionKey } from "@/lib/auth/permissions";
@@ -26,9 +27,9 @@ import { computeScheduleStatus, type ScheduleStatus } from "@/lib/domain/mainten
 import { documentState, DOCUMENT_CATEGORIES } from "@/lib/domain/document";
 import { isCountedExpense } from "@/lib/domain/expense";
 import { listAssignments } from "@/lib/repos/assignments";
-import { listDocuments } from "@/lib/repos/documents";
+import { listAllDocuments } from "@/lib/repos/documents";
 import { listExpenses } from "@/lib/repos/expenses";
-import { listSchedules } from "@/lib/repos/maintenance";
+import { listAllSchedules } from "@/lib/repos/maintenance";
 import { listIssues } from "@/lib/repos/reports";
 import { listVehicles } from "@/lib/repos/vehicles";
 import { listWorkOrders } from "@/lib/repos/work-orders";
@@ -79,6 +80,16 @@ function scheduleTone(status: ScheduleStatus): "danger" | "warning" | "accent" |
   return null;
 }
 
+export function groupByVehicleId<T extends { vehicleId: string }>(items: T[]): Map<string, T[]> {
+  const grouped = new Map<string, T[]>();
+  for (const item of items) {
+    const group = grouped.get(item.vehicleId);
+    if (group) group.push(item);
+    else grouped.set(item.vehicleId, [item]);
+  }
+  return grouped;
+}
+
 export async function loadControlCentre(input: {
   userId: string;
   permissions: string[];
@@ -113,6 +124,8 @@ export async function loadControlCentre(input: {
     triagedCritical,
     workOrders,
     expenses,
+    allSchedules,
+    allDocuments,
   ] = await Promise.all([
     listVehicles(),
     listAssignments({ status: "ACTIVE", limit: 500 }),
@@ -122,6 +135,8 @@ export async function loadControlCentre(input: {
     canReadAllReports ? listIssues({ safetyCritical: true, status: "TRIAGED", limit: 200 }) : [],
     canReadWorkOrders ? listWorkOrders({ limit: 500 }) : [],
     canReadExpenses ? listExpenses({ limit: 500 }) : [],
+    canReadSchedules ? listAllSchedules() : [],
+    canReadDocuments ? listAllDocuments() : [],
   ]);
 
   const fleetVehicles = vehicles.filter((v) => v.status !== "ARCHIVED");
@@ -147,10 +162,10 @@ export async function loadControlCentre(input: {
       waitingWorkOrders: workOrders.filter((wo) => wo.status === "WAITING").length,
     };
     const overdueItems: { id: string; title: string; details: string; href: string }[] = [];
+    const schedulesByVehicle = groupByVehicleId(allSchedules);
 
     for (const vehicle of fleetVehicles) {
-      const schedules = await listSchedules(vehicle.id);
-      for (const schedule of schedules) {
+      for (const schedule of schedulesByVehicle.get(vehicle.id) ?? []) {
         health.evaluated += 1;
         const evaluated = computeScheduleStatus({
           intervalKm: schedule.intervalKm,
@@ -227,10 +242,10 @@ export async function loadControlCentre(input: {
       missing: [],
       expired: [],
     };
+    const documentsByVehicle = groupByVehicleId(allDocuments);
 
     for (const vehicle of fleetVehicles) {
-      const documents = await listDocuments(vehicle.id);
-      for (const doc of documents) {
+      for (const doc of documentsByVehicle.get(vehicle.id) ?? []) {
         if (!doc.mandatory) continue;
         const state = documentState(doc, now, EXPIRY_WARNING_DAYS);
         if (state === "MISSING") {

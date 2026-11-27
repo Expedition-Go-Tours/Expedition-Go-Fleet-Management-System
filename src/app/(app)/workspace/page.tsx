@@ -69,7 +69,7 @@ export default async function WorkspacePage() {
     incidents,
     incidentTotal,
     vehicles,
-    notificationsByRole,
+    notificationsForRoles,
     myInspections,
     assignmentInspections,
   ] = await Promise.all([
@@ -78,9 +78,10 @@ export default async function WorkspacePage() {
     listIncidents({ reportedBy: context.user.id, limit: 10 }),
     countIncidents({ reportedBy: context.user.id }),
     listVehicles(),
-    Promise.all(
-      context.user.roles.map((role) => listNotifications({ recipientRole: role, limit: 500 })),
-    ),
+    listNotifications({
+      recipientRoles: context.user.roles,
+      limit: 500 * Math.max(context.user.roles.length, 1),
+    }),
     listInspections({ inspectorUserId: context.user.id, limit: 8 }),
     // Today's inspections on the assigned vehicle decide the "submitted" state.
     assignment
@@ -133,8 +134,8 @@ export default async function WorkspacePage() {
     critical: item.critical,
   }));
 
-  const merged = new Map<string, (typeof notificationsByRole)[number][number]>();
-  for (const list of notificationsByRole) for (const n of list) merged.set(n.id, n);
+  const merged = new Map<string, (typeof notificationsForRoles)[number]>();
+  for (const n of notificationsForRoles) merged.set(n.id, n);
   const notifications: WorkspaceNotification[] = [...merged.values()]
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     .slice(0, 8)

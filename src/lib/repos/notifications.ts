@@ -1,4 +1,4 @@
-import type { DocumentData } from "firebase-admin/firestore";
+import type { DocumentData, QueryDocumentSnapshot } from "firebase-admin/firestore";
 
 import { COLLECTIONS } from "@/lib/db/collections";
 import { getAdminDb } from "@/lib/firebase/admin";
@@ -105,18 +105,52 @@ export async function createNotification(input: {
   });
 }
 
-/** Latest notifications, optionally filtered by role. */
+/** Firestore `in` supports at most 10 values per query. */
+const ROLE_QUERY_CHUNK_SIZE = 10;
+
+/**
+ * Latest notifications, filtered by one role or by any of several roles.
+ * Multiple roles use one `in` query instead of one round trip per role.
+ */
 export async function listNotifications(options?: {
   recipientRole?: string;
+  recipientRoles?: string[];
   unreadOnly?: boolean;
   limit?: number;
 }): Promise<Notification[]> {
-  let query: import("firebase-admin/firestore").Query = notificationsRef();
-  if (options?.recipientRole) {
-    query = query.where("recipientRole", "==", options.recipientRole);
+  let docs: QueryDocumentSnapshot[];
+
+  if (options?.recipientRoles) {
+    // An empty role set must never fall through to an unfiltered scan.
+    if (options.recipientRoles.length === 0) return [];
+    const roles = [...new Set(options.recipientRoles)];
+    const chunks: string[][] = [];
+    for (let i = 0; i < roles.length; i += ROLE_QUERY_CHUNK_SIZE) {
+      chunks.push(roles.slice(i, i + ROLE_QUERY_CHUNK_SIZE));
+    }
+    const snapshots = await Promise.all(
+      chunks.map((chunk) =>
+        notificationsRef().where("recipientRole", "in", chunk).limit(2000).get(),
+      ),
+    );
+    const seen = new Set<string>();
+    docs = [];
+    for (const snapshot of snapshots) {
+      for (const doc of snapshot.docs) {
+        if (seen.has(doc.id)) continue;
+        seen.add(doc.id);
+        docs.push(doc);
+      }
+    }
+  } else {
+    let query: import("firebase-admin/firestore").Query = notificationsRef();
+    if (options?.recipientRole) {
+      query = query.where("recipientRole", "==", options.recipientRole);
+    }
+    docs = (await query.limit(2000).get()).docs;
   }
-  const snap = await query.limit(2000).get();
-  return snap.docs
+
+  return docs
     .map((d) => toNotification(d.id, d.data()))
     .filter((n) => (options?.unreadOnly ? !n.readAt : true))
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())

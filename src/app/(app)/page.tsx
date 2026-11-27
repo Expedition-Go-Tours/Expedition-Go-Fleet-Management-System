@@ -47,11 +47,6 @@ export default async function DashboardPage() {
   // two-factor enrollment gate itself rather than via requirePagePermission.
   assertMfaEnrollmentComplete(context);
   const permissions = [...permissionsForRoles(context.user.roles)];
-  const centre = await loadControlCentre({
-    userId: context.user.id,
-    permissions,
-  });
-
   const canReadVehicles = permissions.includes(PERMISSIONS.VEHICLE_READ);
   const canReadSchedules = permissions.includes(PERMISSIONS.SCHEDULE_READ);
 
@@ -62,7 +57,11 @@ export default async function DashboardPage() {
   const canRecordFuel = permissions.includes(PERMISSIONS.FUEL_CREATE);
   const canRecordTrip = permissions.includes(PERMISSIONS.TRIP_CREATE);
   const hasQuickAction = canReportIssue || canLogService || canRecordFuel || canRecordTrip;
-  const [assignment, vehicles, schedules] = await Promise.all([
+
+  // The control centre and quick-action inputs are independent; one parallel
+  // batch keeps the dashboard from paying two sequential Firestore round trips.
+  const [centre, assignment, vehicles, schedules] = await Promise.all([
+    loadControlCentre({ userId: context.user.id, permissions }),
     hasQuickAction ? getActiveAssignmentForDriver(context.user.id) : Promise.resolve(null),
     hasQuickAction ? listVehicles() : Promise.resolve([]),
     canLogService ? listAllSchedules() : Promise.resolve([]),

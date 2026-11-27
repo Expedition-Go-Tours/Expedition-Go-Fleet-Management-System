@@ -21,11 +21,12 @@ export const metadata = { title: "Notifications" };
 export default async function NotificationsPage() {
   const context = await requirePagePermission(PERMISSIONS.NOTIFICATION_READ);
 
-  const byRole = await Promise.all(
-    context.user.roles.map((role) => listNotifications({ recipientRole: role, limit: 200 })),
-  );
-  const merged = new Map<string, (typeof byRole)[number][number]>();
-  for (const list of byRole) for (const n of list) merged.set(n.id, n);
+  const roleNotifications = await listNotifications({
+    recipientRoles: context.user.roles,
+    limit: 200 * Math.max(context.user.roles.length, 1),
+  });
+  const merged = new Map<string, (typeof roleNotifications)[number]>();
+  for (const n of roleNotifications) merged.set(n.id, n);
 
   const notifications: CentreNotification[] = [...merged.values()]
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())

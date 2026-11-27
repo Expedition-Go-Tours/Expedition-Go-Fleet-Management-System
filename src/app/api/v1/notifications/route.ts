@@ -21,11 +21,11 @@ export async function GET(request: NextRequest) {
     const limitRaw = Number(params.get("limit"));
     const limit = Number.isInteger(limitRaw) && limitRaw > 0 && limitRaw <= 200 ? limitRaw : 50;
 
-    const merged = new Map<string, Awaited<ReturnType<typeof listNotifications>>[number]>();
-    for (const role of context.user.roles) {
-      const list = await listNotifications({ recipientRole: role, limit: 500 });
-      for (const n of list) merged.set(n.id, n);
-    }
+    const list = await listNotifications({
+      recipientRoles: context.user.roles,
+      limit: 500 * Math.max(context.user.roles.length, 1),
+    });
+    const merged = new Map(list.map((n) => [n.id, n]));
     let notifications = [...merged.values()].sort(
       (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
     );
