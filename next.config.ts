@@ -53,6 +53,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // Security-advisory upgrade reminders during `next dev` / `next build`.
     agentUpgrade: "security",
+    // Keep recently visited RSC payloads briefly so back/forth nav feels instant.
+    // Dynamic pages are live fleet data, so the window stays short.
+    staleTimes: { dynamic: 15, static: 30 },
   },
   serverExternalPackages: ["jose", "jwks-rsa"],
   turbopack: {

@@ -1,12 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import {
+  LoaderCircle,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 
-import { NAV_GROUPS, navTourId } from "@/components/layout/nav";
+import { NAV_GROUPS, navTourId, type NavItem } from "@/components/layout/nav";
 import { HelpMenu } from "@/components/onboarding/HelpMenu";
 import {
   NotificationBell,
@@ -28,6 +36,63 @@ const COLLAPSE_KEY = "egt-sidebar-collapsed";
 function isActive(href: string, pathname: string): boolean {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Fixed-size pending hint: no layout shift, no full-page skeleton. */
+function NavLinkStatus() {
+  const { pending } = useLinkStatus();
+  return (
+    <LoaderCircle
+      aria-hidden="true"
+      className={cn(
+        "ml-auto h-3.5 w-3.5 shrink-0 animate-spin transition-opacity duration-150",
+        pending ? "opacity-70" : "opacity-0",
+      )}
+    />
+  );
+}
+
+/**
+ * Nav links prefetch only after intent (hover/keyboard focus). Until then the
+ * current page stays put and the clicked link shows a small pending spinner.
+ */
+function NavLink({
+  item,
+  active,
+  collapsed,
+  onNavigate,
+}: {
+  item: NavItem;
+  active: boolean;
+  collapsed: boolean;
+  onNavigate?: () => void;
+}) {
+  const [showIntent, setShowIntent] = useState(false);
+  const Icon: LucideIcon = item.icon;
+
+  return (
+    <Link
+      href={item.href}
+      prefetch={showIntent}
+      onMouseEnter={() => setShowIntent(true)}
+      onFocus={() => setShowIntent(true)}
+      onClick={onNavigate}
+      data-tour={navTourId(item.href)}
+      title={collapsed ? item.label : undefined}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-offset-0",
+        collapsed && "justify-center px-0",
+        active
+          ? "bg-white/10 font-semibold text-white"
+          : "text-on-dark-muted hover:bg-white/5 hover:text-white",
+      )}
+    >
+      <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
+      {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && <NavLinkStatus />}
+    </Link>
+  );
 }
 
 export function ShellLayout({
@@ -151,31 +216,16 @@ export function ShellLayout({
               </p>
             )}
             <ul className="flex flex-col gap-0.5">
-              {group.items.map((item) => {
-                const active = isActive(item.href, pathname);
-                const Icon = item.icon;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={onNavigate}
-                      data-tour={navTourId(item.href)}
-                      title={innerCollapsed ? item.label : undefined}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-offset-0",
-                        innerCollapsed && "justify-center px-0",
-                        active
-                          ? "bg-white/10 font-semibold text-white"
-                          : "text-on-dark-muted hover:bg-white/5 hover:text-white",
-                      )}
-                    >
-                      <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
-                      {!innerCollapsed && <span className="truncate">{item.label}</span>}
-                    </Link>
-                  </li>
-                );
-              })}
+              {group.items.map((item) => (
+                <li key={item.href}>
+                  <NavLink
+                    item={item}
+                    active={isActive(item.href, pathname)}
+                    collapsed={innerCollapsed}
+                    onNavigate={onNavigate}
+                  />
+                </li>
+              ))}
             </ul>
           </div>
         ))}
