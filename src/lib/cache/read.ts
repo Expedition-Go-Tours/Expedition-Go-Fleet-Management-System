@@ -84,13 +84,94 @@ type AsyncFn<TArgs extends unknown[], TResult> = (...args: TArgs) => Promise<TRe
 
 const DASHBOARD_INPUTS = [CACHE_TAGS.dashboard] as const;
 
+/*
+ * Next's cache serialises values as JSON, which turns `Date` instances into
+ * strings. Firestore timestamps lose their `toDate()` method the same way.
+ * Encode dates into an explicit marker before the cache sees them and revive
+ * them afterwards, so cached and uncached reads have the same shape.
+ *
+ * The version in the key prevents entries written by the old serialiser from
+ * being read by this one.
+ */
+const DATE_MARKER = "__egt_cached_date_v1__";
+const CACHE_FORMAT_VERSION = 2;
+
+type CachedDate = Record<typeof DATE_MARKER, string | null>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isFirestoreTimestamp(value: object): value is { toDate: () => Date } {
+  return typeof (value as { toDate?: unknown }).toDate === "function";
+}
+
+function isCachedDate(value: Record<string, unknown>): value is CachedDate {
+  const marker = value[DATE_MARKER];
+  return marker === null || typeof marker === "string";
+}
+
+function dateMarker(value: Date): string | null {
+  return Number.isNaN(value.getTime()) ? null : value.toISOString();
+}
+
+function encodeDates(value: unknown, seen: WeakSet<object> = new WeakSet()): unknown {
+  if (!isRecord(value)) return value;
+
+  if (value instanceof Date) return { [DATE_MARKER]: dateMarker(value) };
+  if (isFirestoreTimestamp(value)) return { [DATE_MARKER]: dateMarker(value.toDate()) };
+
+  if (seen.has(value)) return null;
+  seen.add(value);
+
+  const toJSON = (value as { toJSON?: unknown }).toJSON;
+  if (typeof toJSON === "function") {
+    const plain = (toJSON as () => unknown).call(value);
+    const encoded = encodeDates(plain, seen);
+    seen.delete(value);
+    return encoded;
+  }
+
+  if (Array.isArray(value)) {
+    const encoded = value.map((item) => encodeDates(item, seen));
+    seen.delete(value);
+    return encoded;
+  }
+
+  const encoded: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(value)) {
+    encoded[key] = encodeDates(item, seen);
+  }
+  seen.delete(value);
+  return encoded;
+}
+
+function decodeDates(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(decodeDates);
+  if (!isRecord(value)) return value;
+  if (isCachedDate(value)) return new Date(value[DATE_MARKER] ?? NaN);
+
+  const decoded: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(value)) {
+    decoded[key] = decodeDates(item);
+  }
+  return decoded;
+}
+
 function cachedRead<TArgs extends unknown[], TResult>(
   fn: AsyncFn<TArgs, TResult>,
   key: string,
   tags: readonly string[],
   revalidate: number,
 ): AsyncFn<TArgs, TResult> {
-  return unstable_cache(fn, [`read:${key}`], { tags: [...tags], revalidate });
+  const getCached = unstable_cache(
+    async (...args: TArgs): Promise<unknown> => encodeDates(await fn(...args)),
+    [`read:${key}:v${CACHE_FORMAT_VERSION}`],
+    { tags: [...tags], revalidate },
+  );
+
+  return (async (...args: TArgs): Promise<TResult> =>
+    decodeDates(await getCached(...args)) as TResult) as AsyncFn<TArgs, TResult>;
 }
 
 /** Reference data: changes rarely, but still expires on write. */

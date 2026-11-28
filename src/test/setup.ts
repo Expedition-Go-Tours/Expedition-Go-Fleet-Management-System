@@ -7,7 +7,11 @@ import { afterEach, vi } from "vitest";
 vi.mock("next/cache", () => ({
   revalidateTag: vi.fn(),
   revalidatePath: vi.fn(),
-  unstable_cache: (fn: unknown) => fn,
+  unstable_cache: vi.fn((fn: unknown) => {
+    const cached = fn as (...args: unknown[]) => Promise<unknown>;
+    return async (...args: unknown[]) =>
+      JSON.parse(JSON.stringify(await cached(...args))) as unknown;
+  }),
 }));
 
 afterEach(() => {
