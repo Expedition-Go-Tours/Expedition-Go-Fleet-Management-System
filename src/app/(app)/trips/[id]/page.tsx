@@ -12,9 +12,7 @@ import { PERMISSIONS, permissionsForRoles } from "@/lib/auth/permissions";
 import { getTripDistanceMetres, type RouteLeg } from "@/lib/domain/trip";
 import type { GeoJsonLineString } from "@/lib/routing/provider";
 import { formatDate, humanizeEnum } from "@/lib/format";
-import { getTripById } from "@/lib/repos/trips";
-import { getVehicleById } from "@/lib/repos/vehicles";
-import { getUserById } from "@/lib/repos/users";
+import { getTripById, getVehicleById, getUserById } from "@/lib/cache/read";
 
 export const metadata = { title: "Trip detail" };
 

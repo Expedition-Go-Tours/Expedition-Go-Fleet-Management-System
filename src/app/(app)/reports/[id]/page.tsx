@@ -23,10 +23,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requirePagePermission } from "@/lib/auth/page-guard";
 import { PERMISSIONS, permissionsForRoles } from "@/lib/auth/permissions";
 import { formatDate, humanizeEnum } from "@/lib/format";
-import { getIssueById } from "@/lib/repos/reports";
-import { listUsers } from "@/lib/repos/users";
-import { getVehicleById } from "@/lib/repos/vehicles";
-import { getWorkOrderById } from "@/lib/repos/work-orders";
+import { getIssueById, getVehicleById, getWorkOrderById, listUsers } from "@/lib/cache/read";
 
 export const metadata = { title: "Issue" };
 

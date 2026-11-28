@@ -1,3 +1,4 @@
+import { invalidateServiceData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest, NextResponse } from "next/server";
@@ -117,6 +118,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       requestId,
     });
 
+    invalidateServiceData();
     return jsonOk({
       serviceRecord: result.after,
       expenseCreated: result.expenseCreated,
@@ -176,6 +178,7 @@ export async function DELETE(
       requestId,
     });
 
+    invalidateServiceData();
     return jsonOk({
       deleted: true,
       deletedExpenseIds: result.deletedExpenseIds,

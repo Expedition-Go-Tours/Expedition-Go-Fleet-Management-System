@@ -9,7 +9,7 @@ import { requirePagePermission } from "@/lib/auth/page-guard";
 import { countMfaFactorsByUid } from "@/lib/auth/mfa";
 import { PERMISSIONS, permissionsForRoles } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
-import { countUsers, listUsers } from "@/lib/repos/users";
+import { countUsers, listUsers } from "@/lib/cache/read";
 
 export const metadata = { title: "Users" };
 

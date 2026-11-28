@@ -1,3 +1,4 @@
+import { invalidateWorkOrderData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -103,6 +104,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       requestId,
     });
 
+    invalidateWorkOrderData();
     return jsonOk({ workOrder: updated });
   } catch (error) {
     return toErrorResponse(error);

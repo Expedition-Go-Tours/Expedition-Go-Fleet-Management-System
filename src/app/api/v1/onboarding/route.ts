@@ -1,3 +1,4 @@
+import { invalidateOnboardingData } from "@/lib/cache/invalidation";
 import { NextRequest } from "next/server";
 
 import { ApiError, jsonOk, toErrorResponse } from "@/lib/api/errors";
@@ -54,6 +55,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.ok) throw ApiError.badRequest(parsed.error);
 
     const onboarding = await saveOnboarding(context.user.id, parsed.value);
+    invalidateOnboardingData();
     return jsonOk({ onboarding });
   } catch (error) {
     return toErrorResponse(error);

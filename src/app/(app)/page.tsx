@@ -26,9 +26,7 @@ import { assertMfaEnrollmentComplete, requireAuthContext } from "@/lib/auth/guar
 import { permissionsForRoles, PERMISSIONS } from "@/lib/auth/permissions";
 import { loadControlCentre, type ActionItem } from "@/lib/dashboard/control-centre";
 import { defaultVehicleForLogging } from "@/lib/domain/assignment";
-import { listAllSchedules } from "@/lib/repos/maintenance";
-import { listVehicles } from "@/lib/repos/vehicles";
-import { getActiveAssignmentForDriver } from "@/lib/repos/assignments";
+import { getActiveAssignmentForDriver, listAllSchedules, listVehicles } from "@/lib/cache/read";
 import { formatMoney, formatNumber } from "@/lib/format";
 
 export const metadata = { title: "Fleet control centre" };

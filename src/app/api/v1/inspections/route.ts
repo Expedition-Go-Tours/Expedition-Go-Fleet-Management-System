@@ -1,3 +1,4 @@
+import { invalidateInspectionData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -198,6 +199,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    invalidateInspectionData();
     return jsonOk({ inspection, issueIds, safetyHoldApplied }, { status: 201 });
   } catch (error) {
     return toErrorResponse(error);

@@ -1,3 +1,4 @@
+import { invalidateTripData } from "@/lib/cache/invalidation";
 import { NextRequest, NextResponse } from "next/server";
 
 import { ApiError, jsonOk, toErrorResponse } from "@/lib/api/errors";
@@ -39,6 +40,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       notes,
     });
 
+    invalidateTripData();
     return jsonOk({ trip: result.trip, projectionUpdated: result.projectionUpdated });
   } catch (error) {
     if (error instanceof TripError) {

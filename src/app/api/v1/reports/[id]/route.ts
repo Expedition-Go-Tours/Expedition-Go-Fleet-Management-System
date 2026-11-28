@@ -1,3 +1,4 @@
+import { invalidateReportData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -82,6 +83,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       requestId,
     });
 
+    invalidateReportData();
     return jsonOk({ report: updated });
   } catch (error) {
     return toErrorResponse(error);

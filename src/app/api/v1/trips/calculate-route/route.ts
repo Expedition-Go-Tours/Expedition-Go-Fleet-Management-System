@@ -1,3 +1,4 @@
+import { invalidateTripData } from "@/lib/cache/invalidation";
 import { NextRequest, NextResponse } from "next/server";
 
 import { ApiError, jsonOk, toErrorResponse } from "@/lib/api/errors";
@@ -158,6 +159,7 @@ export async function POST(request: NextRequest) {
       await saveRouteCalculation(tripId, route, legs, stopFingerprint);
     }
 
+    invalidateTripData();
     return jsonOk({ route, legs });
   } catch (error) {
     return toErrorResponse(error);

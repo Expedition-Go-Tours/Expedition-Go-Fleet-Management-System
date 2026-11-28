@@ -1,3 +1,4 @@
+import { invalidateUserData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { FieldValue } from "firebase-admin/firestore";
@@ -61,6 +62,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       requestId,
     });
 
+    invalidateUserData();
     return jsonOk({
       user: toPublicUser({ ...target, mustChangePassword: true }),
       tempPassword,

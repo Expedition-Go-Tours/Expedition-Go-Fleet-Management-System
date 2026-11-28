@@ -22,9 +22,7 @@ import {
 import { formatDateRangeLabel, resolveDateRange } from "@/lib/domain/date-range";
 import { exportHref } from "@/lib/export/http";
 import { formatDate, formatMoney, humanizeEnum } from "@/lib/format";
-import { listExpenses } from "@/lib/repos/expenses";
-import { listVehicles } from "@/lib/repos/vehicles";
-import { listWorkOrders } from "@/lib/repos/work-orders";
+import { listExpenses, listVehicles, listWorkOrders } from "@/lib/cache/read";
 import Link from "next/link";
 
 export const metadata = { title: "Expenses" };

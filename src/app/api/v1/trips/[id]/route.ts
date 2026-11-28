@@ -1,3 +1,4 @@
+import { invalidateTripData } from "@/lib/cache/invalidation";
 import { NextRequest } from "next/server";
 
 import { ApiError, jsonOk, toErrorResponse } from "@/lib/api/errors";
@@ -149,6 +150,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     const trip = await updateTrip(id, fields, context.user.id);
 
+    invalidateTripData();
     return jsonOk({ trip });
   } catch (error) {
     if (error instanceof TripError) {

@@ -1,3 +1,4 @@
+import { invalidateTripData } from "@/lib/cache/invalidation";
 import { NextRequest } from "next/server";
 
 import { ApiError, jsonOk, toErrorResponse } from "@/lib/api/errors";
@@ -175,6 +176,7 @@ export async function POST(request: NextRequest) {
       idempotencyToken,
     });
 
+    invalidateTripData();
     return jsonOk({ trip }, { status: 201 });
   } catch (error) {
     if (error instanceof TripError) {

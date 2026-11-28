@@ -29,13 +29,17 @@ import { requirePagePermission } from "@/lib/auth/page-guard";
 import { PERMISSIONS, permissionsForRoles } from "@/lib/auth/permissions";
 import { defaultChecklist } from "@/lib/domain/inspection";
 import { formatDate, formatKm, humanizeEnum } from "@/lib/format";
-import { getActiveAssignmentForDriver } from "@/lib/repos/assignments";
-import { listIncidents, countIncidents } from "@/lib/repos/incidents";
-import { listInspections } from "@/lib/repos/inspections";
-import { listNotifications } from "@/lib/repos/notifications";
-import { countIssueTotals, listIssues } from "@/lib/repos/reports";
-import { listVehicles } from "@/lib/repos/vehicles";
-import { listTripsForDriverDate } from "@/lib/repos/trips";
+import {
+  countIncidents,
+  countIssueTotals,
+  getActiveAssignmentForDriver,
+  listIncidents,
+  listInspections,
+  listIssues,
+  listNotifications,
+  listTripsForDriverDate,
+  listVehicles,
+} from "@/lib/cache/read";
 
 export const metadata = { title: "Driver workspace" };
 

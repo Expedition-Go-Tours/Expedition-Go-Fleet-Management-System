@@ -1,3 +1,4 @@
+import { invalidateVehicleData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -114,6 +115,7 @@ export async function POST(request: NextRequest) {
       throw error;
     });
 
+    invalidateVehicleData();
     return jsonOk({ vehicle }, { status: 201 });
   } catch (error) {
     return toErrorResponse(error);

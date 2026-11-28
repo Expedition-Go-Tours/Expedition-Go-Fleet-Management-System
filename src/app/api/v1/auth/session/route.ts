@@ -1,3 +1,4 @@
+import { invalidateUserData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { cookies } from "next/headers";
@@ -169,6 +170,7 @@ export async function POST(request: NextRequest) {
       requestId,
     });
 
+    invalidateUserData();
     return jsonOk({
       user: toPublicUser(user),
       permissions:

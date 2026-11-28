@@ -1,3 +1,4 @@
+import { invalidateScheduleData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -57,6 +58,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       after: fields,
       requestId,
     });
+    invalidateScheduleData();
     return jsonOk({ schedule: updated });
   } catch (error) {
     return toErrorResponse(error);

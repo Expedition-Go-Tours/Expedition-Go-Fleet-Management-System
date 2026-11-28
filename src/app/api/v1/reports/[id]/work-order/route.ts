@@ -1,3 +1,4 @@
+import { invalidateReportData, invalidateWorkOrderData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -69,6 +70,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       requestId,
     });
 
+    invalidateReportData();
+    invalidateWorkOrderData();
     return jsonOk(
       { workOrder, report: { ...issue, linkedWorkOrderIds: [workOrder.id] } },
       { status: 201 },

@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { requirePagePermission } from "@/lib/auth/page-guard";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { formatDate } from "@/lib/format";
-import { listNotifications } from "@/lib/repos/notifications";
+import { listNotifications } from "@/lib/cache/read";
 
 export const metadata = { title: "Notifications" };
 

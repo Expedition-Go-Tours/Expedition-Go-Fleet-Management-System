@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { isValidCronBearer, readCronSecret } from "@/lib/api/cron";
+import { invalidateNotificationData } from "@/lib/cache/invalidation";
 import { ApiError, jsonOk, toErrorResponse } from "@/lib/api/errors";
 import { computeScheduleStatus } from "@/lib/domain/maintenance";
 import {
@@ -150,6 +151,8 @@ async function runReminders(request: NextRequest) {
     console.log(
       `[cron/reminders] vehicles=${vehicles.length} schedules=${schedules.length} documents=${expiring.length} created=${created} skipped=${skipped} reconciliation=${JSON.stringify(reconciliation)}`,
     );
+
+    invalidateNotificationData();
 
     return jsonOk({
       ok: true,

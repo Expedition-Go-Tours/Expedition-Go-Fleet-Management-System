@@ -7,8 +7,7 @@ import type { BellNotification } from "@/components/notifications/NotificationBe
 import type { PublicUser } from "@/lib/auth/types";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { formatRelative } from "@/lib/format";
-import { listNotifications } from "@/lib/repos/notifications";
-import { getOnboarding } from "@/lib/repos/onboarding";
+import { getOnboarding, listNotifications } from "@/lib/cache/read";
 
 /**
  * Application shell. Server-rendered: computes the permission-filtered nav,

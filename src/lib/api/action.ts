@@ -42,6 +42,8 @@ export interface ActionHandlerConfig<S extends string, E extends { id: string; s
    * Throw ApiError (typically409/400) to block.
    */
   assertAllowed?: (entity: E, def: ActionDef<S>, body: Record<string, unknown>) => Promise<void>;
+  /** Expire cached reads affected by this transition. */
+  invalidate?: () => void;
 }
 
 export function makeActionHandler<S extends string, E extends { id: string; status: S }>(
@@ -97,6 +99,8 @@ export function makeActionHandler<S extends string, E extends { id: string; stat
         after: { status: updated.status },
         requestId,
       });
+
+      config.invalidate?.();
 
       return jsonOk({ [config.jsonKey]: updated, action });
     } catch (error) {

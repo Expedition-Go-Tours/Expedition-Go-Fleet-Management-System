@@ -1,5 +1,6 @@
 import { makeActionHandler } from "@/lib/api/action";
 import { ApiError } from "@/lib/api/errors";
+import { invalidateExpenseData } from "@/lib/cache/invalidation";
 import { EXPENSE_ACTIONS, type Expense, type ExpenseStatus } from "@/lib/domain/expense";
 import { AUDIT_EVENTS } from "@/lib/repos/audit";
 import { getExpenseById, voidExpense } from "@/lib/repos/expenses";
@@ -21,6 +22,7 @@ export const POST = makeActionHandler<ExpenseStatus, Expense>({
   auditEventType: AUDIT_EVENTS.EXPENSE_STATUS_CHANGED,
   entityType: "expense",
   jsonKey: "expense",
+  invalidate: invalidateExpenseData,
   load: getExpenseById,
   assertAllowed: async (_entity, _def, body) => {
     const reason = typeof body.reason === "string" ? body.reason.trim() : "";

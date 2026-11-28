@@ -17,8 +17,12 @@ import {
   type WorkOrderStatus,
 } from "@/lib/domain/work-order";
 import { formatDate } from "@/lib/format";
-import { listVehicles } from "@/lib/repos/vehicles";
-import { countWorkOrderTotals, countWorkOrders, listWorkOrders } from "@/lib/repos/work-orders";
+import {
+  countWorkOrderTotals,
+  countWorkOrders,
+  listVehicles,
+  listWorkOrders,
+} from "@/lib/cache/read";
 import Link from "next/link";
 
 export const metadata = { title: "Work orders" };

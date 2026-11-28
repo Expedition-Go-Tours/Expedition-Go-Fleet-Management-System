@@ -1,3 +1,4 @@
+import { invalidateExpenseData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -43,6 +44,7 @@ export async function DELETE(
       requestId,
     });
 
+    invalidateExpenseData();
     return jsonOk({
       deleted: true,
       unlinkedFuelEntryId: result.unlinkedFuelEntryId ?? null,

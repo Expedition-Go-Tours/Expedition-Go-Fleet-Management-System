@@ -1,3 +1,4 @@
+import { invalidateServiceData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest, NextResponse } from "next/server";
@@ -238,6 +239,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    invalidateServiceData();
     return jsonOk(
       { serviceRecord: result.serviceRecord, duplicate: result.duplicate, expense },
       { status: result.duplicate ? 200 : 201 },

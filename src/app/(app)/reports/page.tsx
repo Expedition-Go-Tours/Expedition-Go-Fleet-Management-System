@@ -11,8 +11,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requirePagePermission } from "@/lib/auth/page-guard";
 import { PERMISSIONS, permissionsForRoles } from "@/lib/auth/permissions";
 import { formatDate } from "@/lib/format";
-import { countIssueTotals, listIssues } from "@/lib/repos/reports";
-import { listVehicles } from "@/lib/repos/vehicles";
+import { countIssueTotals, listIssues, listVehicles } from "@/lib/cache/read";
 import Link from "next/link";
 
 export const metadata = { title: "Issues" };

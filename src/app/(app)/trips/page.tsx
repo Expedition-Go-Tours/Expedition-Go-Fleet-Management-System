@@ -9,9 +9,12 @@ import { PERMISSIONS, permissionsForRoles } from "@/lib/auth/permissions";
 import { TRIP_STATUSES, TRIP_PURPOSES } from "@/lib/domain/trip";
 import type { Trip } from "@/lib/domain/trip";
 import { humanizeEnum } from "@/lib/format";
-import { getTripAggregateMetrics, listTripsPaginated } from "@/lib/repos/trips";
-import { listVehicles } from "@/lib/repos/vehicles";
-import { listUsers } from "@/lib/repos/users";
+import {
+  getTripAggregateMetrics,
+  listTripsPaginated,
+  listUsers,
+  listVehicles,
+} from "@/lib/cache/read";
 
 export const metadata = { title: "Trips" };
 

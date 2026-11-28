@@ -1,3 +1,4 @@
+import { invalidateVehicleData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest, NextResponse } from "next/server";
@@ -53,6 +54,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       requestId,
     });
 
+    invalidateVehicleData();
     return jsonOk({
       original: result.original,
       replacement: result.replacement,

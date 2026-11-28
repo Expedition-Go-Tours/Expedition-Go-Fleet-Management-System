@@ -29,20 +29,26 @@ import { VEHICLE_STATUS_ACTIONS } from "@/lib/domain/vehicle";
 import { formatDate, formatIsoDate, formatKm, humanizeEnum } from "@/lib/format";
 import { buildVehicleOverview, nextServiceLabel } from "@/lib/vehicles/overview";
 import {
-  countAssignments,
+  countExpenses,
+  countFuelEntries,
+  countIssueTotals,
+  countReadings,
+  countWorkOrderTotals,
   getActiveAssignmentForVehicle,
+  getVehicleById,
   listAssignments,
-} from "@/lib/repos/assignments";
-import { listDocuments } from "@/lib/repos/documents";
-import { countExpenses, totalExpensesMinor } from "@/lib/repos/expenses";
-import { countFuelEntries, listFuelEntries } from "@/lib/repos/fuel";
-import { listSchedules, listServiceRecords } from "@/lib/repos/maintenance";
-import { countReadings, listReadings } from "@/lib/repos/odometers";
-import { countIssueTotals, listIssues } from "@/lib/repos/reports";
-import { listUsers } from "@/lib/repos/users";
-import { listTripsForVehicle } from "@/lib/repos/trips";
-import { getVehicleById } from "@/lib/repos/vehicles";
-import { countWorkOrderTotals, listWorkOrders } from "@/lib/repos/work-orders";
+  listDocuments,
+  listFuelEntries,
+  listIssues,
+  listReadings,
+  listSchedules,
+  listServiceRecords,
+  listTripsForVehicle,
+  listUsers,
+  listWorkOrders,
+  totalExpensesMinor,
+} from "@/lib/cache/read";
+import { countAssignments } from "@/lib/repos/assignments";
 import type { MaintenanceSchedule } from "@/lib/repos/maintenance";
 
 export const metadata = { title: "Vehicle" };

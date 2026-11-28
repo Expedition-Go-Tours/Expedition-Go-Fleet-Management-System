@@ -11,11 +11,13 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requirePagePermission } from "@/lib/auth/page-guard";
 import { PERMISSIONS, permissionsForRoles } from "@/lib/auth/permissions";
 import { formatDate, humanizeEnum } from "@/lib/format";
-import { getIncidentById } from "@/lib/repos/incidents";
-import { listUsers } from "@/lib/repos/users";
-import { getVehicleById } from "@/lib/repos/vehicles";
-import { listWorkOrders } from "@/lib/repos/work-orders";
-import { listIssues } from "@/lib/repos/reports";
+import {
+  getIncidentById,
+  getVehicleById,
+  listIssues,
+  listUsers,
+  listWorkOrders,
+} from "@/lib/cache/read";
 
 export const metadata = { title: "Incident" };
 

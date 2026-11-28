@@ -25,12 +25,8 @@ import {
 import { formatDateRangeLabel, resolveDateRange } from "@/lib/domain/date-range";
 import { exportHref } from "@/lib/export/http";
 import { formatDate, formatIsoDate, formatKm, formatMoney, humanizeEnum } from "@/lib/format";
-import {
-  listAllSchedules,
-  listRecentServiceRecords,
-  type MaintenanceSchedule,
-} from "@/lib/repos/maintenance";
-import { listVehicles } from "@/lib/repos/vehicles";
+import { listAllSchedules, listRecentServiceRecords, listVehicles } from "@/lib/cache/read";
+import type { MaintenanceSchedule } from "@/lib/repos/maintenance";
 import { requirePagePermission } from "@/lib/auth/page-guard";
 import { PERMISSIONS, permissionsForRoles } from "@/lib/auth/permissions";
 import { EditServiceDialog } from "@/components/maintenance/EditServiceDialog";

@@ -26,13 +26,15 @@ import { summariseFleet, type FleetSummary } from "@/lib/dashboard/fleet-summary
 import { computeScheduleStatus, type ScheduleStatus } from "@/lib/domain/maintenance";
 import { documentState, DOCUMENT_CATEGORIES } from "@/lib/domain/document";
 import { isCountedExpense } from "@/lib/domain/expense";
-import { listAssignments } from "@/lib/repos/assignments";
-import { listAllDocuments } from "@/lib/repos/documents";
-import { listExpenses } from "@/lib/repos/expenses";
-import { listAllSchedules } from "@/lib/repos/maintenance";
-import { listIssues } from "@/lib/repos/reports";
-import { listVehicles } from "@/lib/repos/vehicles";
-import { listWorkOrders } from "@/lib/repos/work-orders";
+import {
+  listAllDocuments,
+  listAllSchedules,
+  listAssignments,
+  listExpenses,
+  listIssues,
+  listVehicles,
+  listWorkOrders,
+} from "@/lib/cache/read";
 import type { MaintenanceReport } from "@/lib/domain/report";
 
 export type { FleetSummary };

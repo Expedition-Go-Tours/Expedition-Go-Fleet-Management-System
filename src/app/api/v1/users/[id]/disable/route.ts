@@ -1,3 +1,4 @@
+import { invalidateUserData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -69,6 +70,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       requestId,
     });
 
+    invalidateUserData();
     return jsonOk({
       ok: true,
       revokedSessions: revoked,

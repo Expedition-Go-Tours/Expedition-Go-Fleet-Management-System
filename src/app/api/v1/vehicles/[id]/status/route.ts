@@ -1,5 +1,6 @@
 import { makeActionHandler } from "@/lib/api/action";
 import { ApiError } from "@/lib/api/errors";
+import { invalidateVehicleData } from "@/lib/cache/invalidation";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import {
   VEHICLE_STATUS_ACTIONS,
@@ -27,6 +28,7 @@ export const POST = makeActionHandler<VehicleStatus, Vehicle>({
   auditEventType: AUDIT_EVENTS.VEHICLE_STATUS_CHANGED,
   entityType: "vehicle",
   jsonKey: "vehicle",
+  invalidate: invalidateVehicleData,
   load: getVehicleById,
   apply: async (entity, def, body) => {
     const reason =

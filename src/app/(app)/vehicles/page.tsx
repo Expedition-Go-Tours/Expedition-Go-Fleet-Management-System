@@ -15,9 +15,7 @@ import { parseAvailabilityFilter, vehicleMatchesAvailability } from "@/lib/dashb
 import type { Vehicle } from "@/lib/domain/vehicle";
 import { VEHICLE_STATUSES, VEHICLE_TYPES } from "@/lib/domain/vehicle";
 import { formatKm, humanizeEnum } from "@/lib/format";
-import { listAssignments } from "@/lib/repos/assignments";
-import { listIssues } from "@/lib/repos/reports";
-import { listVehicles } from "@/lib/repos/vehicles";
+import { listAssignments, listIssues, listVehicles } from "@/lib/cache/read";
 
 export const metadata = { title: "Vehicles" };
 

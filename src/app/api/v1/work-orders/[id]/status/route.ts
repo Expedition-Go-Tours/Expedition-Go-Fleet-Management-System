@@ -1,4 +1,5 @@
 import { makeActionHandler } from "@/lib/api/action";
+import { invalidateWorkOrderData } from "@/lib/cache/invalidation";
 import { WORK_ORDER_ACTIONS, type WorkOrder, type WorkOrderStatus } from "@/lib/domain/work-order";
 import { AUDIT_EVENTS } from "@/lib/repos/audit";
 import { applyWorkOrderStatus, getWorkOrderById } from "@/lib/repos/work-orders";
@@ -16,6 +17,7 @@ export const POST = makeActionHandler<WorkOrderStatus, WorkOrder>({
   auditEventType: AUDIT_EVENTS.WORK_ORDER_STATUS_CHANGED,
   entityType: "workOrder",
   jsonKey: "workOrder",
+  invalidate: invalidateWorkOrderData,
   load: getWorkOrderById,
   apply: (entity, def, body) =>
     applyWorkOrderStatus(entity.id, def.to, {

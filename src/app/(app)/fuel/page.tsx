@@ -15,8 +15,7 @@ import { consumptionByEntry, fuelEntryMatches, type FuelEntry } from "@/lib/doma
 import { formatDateRangeLabel, resolveDateRange } from "@/lib/domain/date-range";
 import { exportHref } from "@/lib/export/http";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
-import { listFuelEntries } from "@/lib/repos/fuel";
-import { listVehicles } from "@/lib/repos/vehicles";
+import { listFuelEntries, listVehicles } from "@/lib/cache/read";
 import { requirePagePermission } from "@/lib/auth/page-guard";
 import { PERMISSIONS, permissionsForRoles } from "@/lib/auth/permissions";
 

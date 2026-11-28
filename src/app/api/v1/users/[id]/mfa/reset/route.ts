@@ -1,3 +1,4 @@
+import { invalidateUserData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -69,6 +70,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
 
     const refreshed = await getUserById(target.id);
+    invalidateUserData();
     return jsonOk({
       user: toPublicUser(refreshed ?? target),
       factorsRemoved: factorCount,

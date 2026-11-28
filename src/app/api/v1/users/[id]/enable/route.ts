@@ -1,3 +1,4 @@
+import { invalidateUserData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { ApiError, jsonOk, toErrorResponse } from "@/lib/api/errors";
@@ -45,6 +46,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       requestId,
     });
 
+    invalidateUserData();
     return jsonOk({ ok: true, user: toPublicUser({ ...target, status: "ACTIVE" }) });
   } catch (error) {
     return toErrorResponse(error);

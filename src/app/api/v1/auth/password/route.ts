@@ -1,3 +1,4 @@
+import { invalidateUserData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -133,6 +134,7 @@ export async function POST(request: NextRequest) {
     // Success does not consume the failure budget.
     clearRateLimit(`password:${clientAddress(request)}`);
 
+    invalidateUserData();
     return jsonOk({
       ok: true,
       mustReauthenticate: true,

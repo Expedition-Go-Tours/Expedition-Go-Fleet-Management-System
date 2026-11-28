@@ -1,3 +1,4 @@
+import { invalidateUserData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -74,6 +75,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       requestId,
     });
 
+    invalidateUserData();
     return jsonOk({ user: toPublicUser(updated) });
   } catch (error) {
     return toErrorResponse(error);

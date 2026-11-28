@@ -1,3 +1,4 @@
+import { invalidateIncidentData } from "@/lib/cache/invalidation";
 import { NextRequest } from "next/server";
 
 import { ApiError, jsonOk, toErrorResponse } from "@/lib/api/errors";
@@ -44,6 +45,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const { id } = await params;
     const incident = await getIncidentById(id);
     if (!incident) {
+      invalidateIncidentData();
       return jsonOk({ incident: null });
     }
     const { location, description, severity } = body ?? {};
@@ -63,6 +65,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         .update({ ...update, updatedAt: new Date() });
     }
     const updated = await getIncidentById(id);
+    invalidateIncidentData();
     return jsonOk({ incident: updated });
   } catch (error) {
     return toErrorResponse(error);

@@ -32,12 +32,15 @@ import {
 } from "@/lib/domain/work-order";
 import { expenseStatusLabel } from "@/lib/domain/expense";
 import { formatDate, formatMoney, humanizeEnum } from "@/lib/format";
-import { listExpenses } from "@/lib/repos/expenses";
-import { getScheduleById, getServiceRecordById } from "@/lib/repos/maintenance";
-import { getIssueById } from "@/lib/repos/reports";
-import { listUsers } from "@/lib/repos/users";
-import { getVehicleById } from "@/lib/repos/vehicles";
-import { getWorkOrderById } from "@/lib/repos/work-orders";
+import {
+  getIssueById,
+  getScheduleById,
+  getServiceRecordById,
+  getVehicleById,
+  getWorkOrderById,
+  listExpenses,
+  listUsers,
+} from "@/lib/cache/read";
 
 export const metadata = { title: "Work order" };
 

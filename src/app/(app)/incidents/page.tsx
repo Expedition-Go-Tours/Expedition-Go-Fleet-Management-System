@@ -12,8 +12,7 @@ import { requirePagePermission } from "@/lib/auth/page-guard";
 import { PERMISSIONS, permissionsForRoles } from "@/lib/auth/permissions";
 import { INCIDENT_SEVERITIES, INCIDENT_TYPES } from "@/lib/domain/incident";
 import { formatDate, humanizeEnum } from "@/lib/format";
-import { countIncidents, listIncidents } from "@/lib/repos/incidents";
-import { listVehicles } from "@/lib/repos/vehicles";
+import { countIncidents, listIncidents, listVehicles } from "@/lib/cache/read";
 import Link from "next/link";
 
 export const metadata = { title: "Incidents" };

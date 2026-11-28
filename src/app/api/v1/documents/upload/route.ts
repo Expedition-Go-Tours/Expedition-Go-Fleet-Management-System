@@ -1,3 +1,4 @@
+import { invalidateDocumentData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -155,6 +156,7 @@ export async function POST(request: NextRequest) {
       requestId,
     });
 
+    invalidateDocumentData();
     return jsonOk(
       {
         document: {

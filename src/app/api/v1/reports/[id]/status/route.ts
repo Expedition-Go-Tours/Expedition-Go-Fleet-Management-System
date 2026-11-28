@@ -1,5 +1,6 @@
 import { makeActionHandler } from "@/lib/api/action";
 import { ApiError } from "@/lib/api/errors";
+import { invalidateReportData } from "@/lib/cache/invalidation";
 import { REPORT_ACTIONS, type MaintenanceReport, type ReportStatus } from "@/lib/domain/report";
 import { AUDIT_EVENTS } from "@/lib/repos/audit";
 import { applyIssueStatus, getIssueById } from "@/lib/repos/reports";
@@ -18,6 +19,7 @@ export const POST = makeActionHandler<ReportStatus, MaintenanceReport>({
   auditEventType: AUDIT_EVENTS.REPORT_STATUS_CHANGED,
   entityType: "issue",
   jsonKey: "report",
+  invalidate: invalidateReportData,
   load: getIssueById,
   apply: (entity, def, body, actorId) => {
     if (def.to === "CLOSED") {

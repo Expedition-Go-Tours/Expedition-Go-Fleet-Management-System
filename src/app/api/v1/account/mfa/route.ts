@@ -1,3 +1,4 @@
+import { invalidateUserData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { jsonOk, toErrorResponse } from "@/lib/api/errors";
@@ -52,6 +53,7 @@ export async function POST() {
       });
     }
 
+    invalidateUserData();
     return jsonOk({
       mfaEnabled,
       factorCount: enrolledFactors.length,

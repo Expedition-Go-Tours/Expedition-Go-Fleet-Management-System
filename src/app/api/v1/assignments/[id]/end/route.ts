@@ -1,3 +1,4 @@
+import { invalidateAssignmentData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -72,6 +73,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       requestId,
     });
 
+    invalidateAssignmentData();
     return jsonOk({ assignment: completed });
   } catch (error) {
     if (error instanceof AssignmentConflictError) {

@@ -1,3 +1,4 @@
+import { invalidateUserData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { cookies } from "next/headers";
@@ -51,6 +52,7 @@ export async function POST() {
     cookieStore.set(sessionCookieName(secure), "", sessionCookieOptions(0, secure));
     cookieStore.set(csrfCookieName(secure), "", csrfCookieOptions(secure, 0));
 
+    invalidateUserData();
     return jsonOk({ ok: true });
   } catch (error) {
     return toErrorResponse(error);

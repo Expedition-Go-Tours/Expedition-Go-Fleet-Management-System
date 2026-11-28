@@ -1,3 +1,4 @@
+import { invalidateUserData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
@@ -128,6 +129,7 @@ export async function POST(request: NextRequest) {
     });
 
     // The temp password appears exactly once, in this response only.
+    invalidateUserData();
     return jsonOk({ user: toPublicUser(user), tempPassword }, { status: 201 });
   } catch (error) {
     return toErrorResponse(error);

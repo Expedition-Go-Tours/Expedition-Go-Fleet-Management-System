@@ -1,3 +1,4 @@
+import { invalidateNotificationData } from "@/lib/cache/invalidation";
 import { NextRequest } from "next/server";
 
 import { jsonOk, toErrorResponse } from "@/lib/api/errors";
@@ -19,6 +20,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     const { id } = await params;
     await markNotificationRead(id);
+    invalidateNotificationData();
     return jsonOk({ ok: true });
   } catch (error) {
     return toErrorResponse(error);

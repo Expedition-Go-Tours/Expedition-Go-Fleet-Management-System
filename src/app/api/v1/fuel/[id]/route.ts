@@ -1,3 +1,4 @@
+import { invalidateFuelData } from "@/lib/cache/invalidation";
 import { randomUUID } from "node:crypto";
 
 import { NextRequest, NextResponse } from "next/server";
@@ -93,6 +94,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       requestId,
     });
 
+    invalidateFuelData();
     return jsonOk({ fuelEntry: result.after });
   } catch (error) {
     if (error instanceof FuelEntryError) {
@@ -134,6 +136,7 @@ export async function DELETE(
       requestId,
     });
 
+    invalidateFuelData();
     return jsonOk({
       deleted: true,
       deletedExpenseId: result.deletedExpenseId ?? null,
