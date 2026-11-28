@@ -43,12 +43,14 @@ export function UserDirectory({
   canAssignRoles,
   canDisable,
   canUpdate,
+  canResetPassword,
 }: {
   users: DirectoryUser[];
   currentUserId: string;
   canAssignRoles: boolean;
   canDisable: boolean;
   canUpdate: boolean;
+  canResetPassword: boolean;
 }) {
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -164,7 +166,13 @@ export function UserDirectory({
               )}
 
               <div className="flex flex-wrap items-center gap-2">
-                {canUpdate && <EditUserDialog user={user} />}
+                {canUpdate && (
+                  <EditUserDialog
+                    user={user}
+                    canResetPassword={canResetPassword}
+                    isCurrentUser={user.id === currentUserId}
+                  />
+                )}
                 {canUpdate && user.mfaEnabled && (
                   <ResetMfaButton userId={user.id} userName={user.name} />
                 )}

@@ -67,6 +67,7 @@ export default async function UsersPage() {
               canAssignRoles={canAssignRoles}
               canDisable={canDisable}
               canUpdate={canUpdate}
+              canResetPassword={canInvite}
             />
           </Card>
         </div>
