@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { ApiError } from "@/lib/api/errors";
-import { isTrustedOrigin, verifyCsrfAny } from "@/lib/auth/csrf";
+import { isTrustedOrigin, requestOrigin, verifyCsrfAny } from "@/lib/auth/csrf";
 import {
   CSRF_HEADER,
   csrfCookieName,
@@ -136,7 +136,7 @@ export function requirePermission(context: AuthContext, permission: PermissionKe
 export async function assertCsrfAndOrigin(): Promise<void> {
   const headerStore = await headers();
   const origin = headerStore.get("origin");
-  if (!isTrustedOrigin(origin, serverEnv.appUrl)) {
+  if (!isTrustedOrigin(origin, serverEnv.appUrl, requestOrigin(headerStore))) {
     throw ApiError.forbidden("Untrusted origin");
   }
 

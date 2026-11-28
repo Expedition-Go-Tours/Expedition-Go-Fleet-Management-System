@@ -5,7 +5,7 @@ import { NextRequest } from "next/server";
 
 import { ApiError, jsonOk, toErrorResponse } from "@/lib/api/errors";
 import { clearRateLimit, clientAddress, enforceRateLimit, RATE_LIMITS } from "@/lib/api/rate-limit";
-import { generateCsrfToken, isTrustedOrigin } from "@/lib/auth/csrf";
+import { generateCsrfToken, isTrustedOrigin, requestOrigin } from "@/lib/auth/csrf";
 import { secureCookies } from "@/lib/auth/guards";
 import { decideMfa, hasEnrolledMfaFactor } from "@/lib/auth/mfa";
 import { permissionsForRoles } from "@/lib/auth/permissions";
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     enforceRateLimit(`signin:${clientAddress(request)}`, RATE_LIMITS.signIn);
 
     const origin = request.headers.get("origin");
-    if (origin && !isTrustedOrigin(origin, serverEnv.appUrl)) {
+    if (origin && !isTrustedOrigin(origin, serverEnv.appUrl, requestOrigin(request.headers))) {
       throw ApiError.forbidden("Untrusted origin");
     }
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   generateCsrfToken,
   isTrustedOrigin,
+  requestOrigin,
   safeEqual,
   verifyCsrf,
   verifyCsrfAny,
@@ -70,5 +71,54 @@ describe("isTrustedOrigin", () => {
     expect(isTrustedOrigin("http://fleet.expeditiongotours.com", appUrl)).toBe(false);
     expect(isTrustedOrigin(null, appUrl)).toBe(false);
     expect(isTrustedOrigin("not a url", appUrl)).toBe(false);
+  });
+
+  it("trusts the origin the request arrived on when appUrl is stale", () => {
+    expect(
+      isTrustedOrigin(
+        "https://fleet.expeditiongotours.com",
+        "http://localhost:3000",
+        "https://fleet.expeditiongotours.com",
+      ),
+    ).toBe(true);
+  });
+
+  it("still rejects cross-site origins when appUrl is stale", () => {
+    expect(
+      isTrustedOrigin(
+        "https://evil.example.com",
+        "http://localhost:3000",
+        "https://fleet.expeditiongotours.com",
+      ),
+    ).toBe(false);
+  });
+
+  it("accepts the request origin even if appUrl is malformed", () => {
+    expect(
+      isTrustedOrigin(
+        "https://fleet.expeditiongotours.com",
+        "",
+        "https://fleet.expeditiongotours.com",
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("requestOrigin", () => {
+  it("prefers proxy-forwarded proto and host", () => {
+    const headers = new Headers({
+      host: "fleet-management.internal",
+      "x-forwarded-host": "fleet.expeditiongotours.com",
+      "x-forwarded-proto": "https",
+    });
+    expect(requestOrigin(headers)).toBe("https://fleet.expeditiongotours.com");
+  });
+
+  it("uses http for local development hosts", () => {
+    expect(requestOrigin(new Headers({ host: "localhost:3000" }))).toBe("http://localhost:3000");
+  });
+
+  it("returns null when no host is present", () => {
+    expect(requestOrigin(new Headers())).toBeNull();
   });
 });
